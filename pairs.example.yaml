@@ -1,0 +1,50 @@
+# Copy this to pairs.yaml and fill in real chat/user ids.
+#
+# Each pair bridges ONE person on channel "a" to ONE person on channel "b".
+# Every message either sends is translated + tone-adapted for the other side
+# and relayed there automatically, using a single caspian_sdk on_message
+# handler for every channel.
+#
+# How to find "recipient" ids:
+#   - Telegram: message your bot once, then check the Caspian dashboard /
+#     `client.list_conversations()` for the chat id, OR just message the bot
+#     from the account you want bridged and read `message.sender` in the logs
+#     the first time it comes in.
+#   - Discord: enable Developer Mode in Discord settings, right-click the
+#     user (or channel) -> Copy ID.
+#
+# "identity" is optional: only set it when the SAME channel is reused across
+# multiple pairs (e.g. two different bridges both using your one Telegram
+# bot) and you need to tell messages apart by sender. With a single pair per
+# channel you can leave it out entirely.
+
+pairs:
+  - name: "alex-telegram-to-marie-discord"
+    translate: true
+    endpoints:
+      a:
+        channel: telegram
+        recipient: "5551234567" # Telegram chat id to send TO
+        language: en
+        style: "casual, warm, a bit playful"
+      b:
+        channel: discord
+        recipient: "918273645192837465" # Discord user id (DMs) or channel id
+        language: fr
+        style: "casual, friendly"
+
+  # Add more pairs to bridge more people — each can use any two supported
+  # channels (email, slack, discord, telegram, bluesky, github, zulip, ...).
+  # - name: "support-email-to-oncall-slack"
+  #   translate: false
+  #   endpoints:
+  #     a:
+  #       channel: email
+  #       recipient: "customer@example.com"
+  #       language: en
+  #       style: "concise, formal"
+  #     b:
+  #       channel: slack
+  #       recipient: "U0123ABCDEF"
+  #       language: en
+  #       style: "workplace casual"
