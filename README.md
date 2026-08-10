@@ -65,6 +65,24 @@ thread, pulled straight from Caspian's conversation history
 (`client.list_messages`) — a small proof that this is an agent sitting in
 the loop, not just a relay wire.
 
+## Try it locally first, with zero accounts
+
+Want to see it work before wiring up real Telegram/Discord bots? There's a
+local, no-credentials-needed demo that runs the exact same
+`relay.agent.make_handler` against an in-memory fake client instead of real
+channels — a two-pane chat UI in your browser standing in for two people on
+two different apps.
+
+```bash
+pip install -r requirements-demo.txt
+python demo/local_server.py
+```
+
+Open <http://localhost:5055>, type as "Person A," watch it appear
+instantly on "Person B"'s side (and back). Add `ANTHROPIC_API_KEY` to `.env`
+first to see live EN↔FR translation; without it, messages relay through
+unmodified so you can still see the routing/threading work.
+
 ## Quickstart
 
 ```bash

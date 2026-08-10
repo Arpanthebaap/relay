@@ -4,5 +4,6 @@ __pycache__/
 .env
 pairs.yaml
 relay_threads.json
+demo/.demo_threads.json
 .pytest_cache/
 *.egg-info/

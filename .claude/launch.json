@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "relay-demo",
+      "runtimeExecutable": "C:\\Users\\arpan\\Documents\\projects\\caspian-relay\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["C:\\Users\\arpan\\Documents\\projects\\caspian-relay\\demo\\local_server.py"],
+      "port": 5055
+    }
+  ]
+}
