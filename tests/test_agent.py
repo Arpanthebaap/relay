@@ -1,4 +1,6 @@
-from relay.agent import make_handler
+from caspian_sdk import CommError
+
+from relay.agent import connect_channels, make_handler
 from relay.config import Endpoint, Pair
 from relay.store import ThreadStore
 
@@ -119,3 +121,49 @@ def test_summary_command(monkeypatch, tmp_path):
 
     assert len(msg.replies) == 1
     assert "hi" in msg.replies[0]
+
+
+class FakeConnectClient:
+    """caspian_sdk's connect_* calls really return {"id": ..., "address": ...},
+    not {"connection_id": ...} — regression test for that field-name mismatch."""
+
+    def connect_telegram(self, bot_token=None, **kwargs):
+        return {"id": "conn_tg_real", "channel": "telegram", "address": "@bot"}
+
+    def connect_discord(self, bot_token=None, **kwargs):
+        return {"id": "conn_dc_real", "channel": "discord", "address": "#bot"}
+
+
+def test_initiate_failure_gives_helpful_reply_instead_of_crashing(monkeypatch, tmp_path):
+    """Telegram connections don't grant `initiate` (Telegram won't let a bot
+    cold-message someone who's never messaged it first) — confirmed against
+    the real API. The handler must not crash or silently drop the message."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    pair = make_test_pair()
+    client = FakeClient()
+
+    def failing_initiate(connection_id, recipient, text):
+        raise CommError(422, "Connection does not grant 'initiate'")
+
+    client.initiate = failing_initiate
+    connections = {"telegram": "conn-tg", "discord": "conn-dc"}
+    store = ThreadStore(str(tmp_path / "threads.json"))
+    handler = make_handler(client, [pair], connections, store)
+
+    msg = FakeMessage("telegram", {"id": "555"}, "hello", "conv-source-1")
+    handler(msg)
+
+    assert client.sent == []
+    assert len(msg.replies) == 1
+    assert "discord" in msg.replies[0]
+    assert store.get("conv-source-1") is None
+
+
+def test_connect_channels_reads_id_field(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "fake-tg-token")
+    monkeypatch.setenv("DISCORD_BOT_TOKEN", "fake-dc-token")
+
+    pair = make_test_pair()
+    connections = connect_channels(FakeConnectClient(), [pair])
+
+    assert connections == {"telegram": "conn_tg_real", "discord": "conn_dc_real"}

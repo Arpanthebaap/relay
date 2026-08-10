@@ -56,8 +56,8 @@ def connect_channels(client, pairs: list[Pair]) -> dict[str, str]:
                 f"wired up in agent.py — add one (see CHANNEL_CONNECTORS)."
             )
         result = connector(client)
-        connections[channel] = result["connection_id"]
-        print(f"[relay] connected {channel} -> connection_id={result['connection_id']}")
+        connections[channel] = result["id"]
+        print(f"[relay] connected {channel} -> connection_id={result['id']} address={result.get('address')}")
     return connections
 
 
@@ -70,6 +70,8 @@ def build_summary(client, conversation_id: str) -> str:
 
 
 def make_handler(client, pairs: list[Pair], connections: dict[str, str], store: ThreadStore):
+    from caspian_sdk import CommError
+
     def handle(message):
         text = message.text or ""
 
@@ -98,13 +100,27 @@ def make_handler(client, pairs: list[Pair], connections: dict[str, str], store: 
         linked_conversation_id = store.get(message.conversation_id)
         if linked_conversation_id:
             client.send_message(linked_conversation_id, text=adapted)
-        else:
+            return
+
+        try:
             result = client.initiate(
                 connection_id=connections[target.channel],
                 recipient=target.recipient,
                 text=adapted,
             )
-            store.link(message.conversation_id, result["conversation_id"])
+        except CommError:
+            # Most commonly: the target channel doesn't allow cold-starting a
+            # conversation (e.g. Telegram bots can't message a user who has
+            # never messaged them first — a platform rule, not a bug). Once
+            # the other person sends one message to their own channel, this
+            # pair's conversations exist and future sends use send_message()
+            # instead, which doesn't need the initiate capability.
+            message.reply(
+                f"Couldn't reach the other side yet — ask them to send one "
+                f"message on {target.channel} first, then try again."
+            )
+            return
+        store.link(message.conversation_id, result["conversation_id"])
 
     return handle
 
