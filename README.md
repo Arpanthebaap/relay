@@ -79,9 +79,11 @@ python demo/local_server.py
 ```
 
 Open <http://localhost:5055>, type as "Person A," watch it appear
-instantly on "Person B"'s side (and back). Add `ANTHROPIC_API_KEY` to `.env`
-first to see live EN↔FR translation; without it, messages relay through
-unmodified so you can still see the routing/threading work.
+instantly on "Person B"'s side (and back). Add `GEMINI_API_KEY` to `.env`
+first to see live EN↔FR translation (Gemini has a free tier — grab a key at
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey)); without
+one, messages relay through unmodified so you can still see the
+routing/threading work.
 
 ## Quickstart
 
@@ -107,9 +109,13 @@ cp pairs.example.yaml pairs.yaml
    Portal](https://discord.com/developers/applications) → New Application →
    Bot → Reset Token → enable "Message Content Intent" → copy into `.env`.
 
-4. **Anthropic API key** (powers the translate/tone-adapt step) into `.env`
-   as `ANTHROPIC_API_KEY`. Without one, Relay still runs — messages pass
-   through unmodified — useful for smoke-testing channel wiring.
+4. **An LLM key** (powers the translate/tone-adapt step) — put it in `.env`.
+   Gemini has a free tier: grab a key at
+   [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and set
+   `GEMINI_API_KEY`. (Claude works too — set `ANTHROPIC_API_KEY` instead;
+   Relay prefers Gemini automatically if both are set.) Without either,
+   Relay still runs — messages pass through unmodified — useful for
+   smoke-testing channel wiring.
 
 5. Edit `pairs.yaml` with the two real chat/user ids you want bridged (see
    comments in `pairs.example.yaml` for how to find them).

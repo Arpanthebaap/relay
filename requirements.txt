@@ -1,4 +1,9 @@
 caspian-sdk>=0.1.0
 pyyaml>=6.0
-anthropic>=0.40.0
 python-dotenv>=1.0.0
+
+# LLM for translate/tone-adapt — only one of these is actually required at
+# runtime (relay/llm.py picks whichever API key is set, preferring Gemini's
+# free tier). Both are installed by default so either works out of the box.
+google-genai>=0.5.0
+anthropic>=0.40.0

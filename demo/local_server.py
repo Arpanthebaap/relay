@@ -105,7 +105,9 @@ def poll():
     return jsonify(
         {
             "messages": messages[side],
-            "translate_live": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "translate_live": bool(
+                os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+            ),
         }
     )
 
@@ -147,7 +149,7 @@ INDEX_HTML = """<!doctype html>
 <body>
   <h1>Relay — local demo</h1>
   <p class="sub">Two people, two "channels" (standing in for Telegram + Discord), one bridge. This runs the real relay.agent handler in-process — no external accounts needed.</p>
-  <div class="banner" id="banner">No ANTHROPIC_API_KEY set — messages are relayed as-is, untranslated. Add one to .env to see live EN&lt;-&gt;FR translation.</div>
+  <div class="banner" id="banner">No GEMINI_API_KEY / ANTHROPIC_API_KEY set — messages are relayed as-is, untranslated. Add one to .env to see live EN&lt;-&gt;FR translation.</div>
   <div class="panes">
     <div class="pane">
       <div class="pane-head">Person A <small>demo-a &middot; speaks English</small></div>
